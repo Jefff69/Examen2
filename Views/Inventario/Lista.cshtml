@@ -1,0 +1,339 @@
+﻿@{
+    ViewBag.Title = "Lista de maquillaje";
+}
+
+<!-- Título principal de la página -->
+<h1>Lista de maquillaje</h1>
+
+<!-- Botón para abrir el formulario de inserción -->
+<button type="button" id="btnNuevoMaquillaje" class="btn btn-primary">
+    Insertar maquillaje
+</button>
+
+<!-- Tabla donde se mostrarán los productos -->
+<table id="tablaMaquillaje" class="display" style="width:100%">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Nombre</th>
+            <th>Marca</th>
+            <th>Categoria</th>
+            <th>Precio</th>
+        </tr>
+    </thead>
+    <tbody>
+    </tbody>
+</table>
+
+<!-- Contenedor vacío donde se cargará la vista parcial -->
+<div id="dialogMaquillaje" title="Insertar maquillaje">
+</div>
+
+
+
+<!-- Estilos de respaldo para el botón de cierre -->
+<style>
+
+    /* Se asegura de que el botón de cierre sea visible */
+    .ui-dialog-titlebar-close {
+        display: inline-block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+</style>
+
+
+
+
+@section scripts {
+
+    <!-- Librería jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- Estilos de jQuery UI -->
+    <link rel="stylesheet"
+          href="https://code.jquery.com/ui/1.14.1/themes/base/jquery-ui.css" />
+
+    <!-- Librería jQuery UI -->
+    <script src="https://code.jquery.com/ui/1.14.1/jquery-ui.min.js"></script>
+
+    <!-- Estilos de DataTables -->
+    <link rel="stylesheet"
+          href="https://cdn.datatables.net/2.3.4/css/dataTables.dataTables.min.css" />
+
+    <!-- Librería DataTables -->
+    <script src="https://cdn.datatables.net/2.3.4/js/dataTables.min.js"></script>
+
+
+    <!-- Plugin de validación de formularios -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+
+    <!-- Mensajes de validación en español -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/localization/messages_es.min.js"></script>
+
+
+
+    <script>
+
+        // Se ejecuta cuando el documento HTML está listo
+        $(document).ready(function () {
+
+            // Se configura el diálogo de jQuery UI
+            $('#dialogMaquillaje').dialog({
+
+                // El diálogo no se abre automáticamente
+                autoOpen: false,
+
+                // Se define el ancho de la ventana
+                width: 500,
+
+                // Se bloquea la interacción con el fondo
+                modal: true,
+
+                // No se agregan botones adicionales
+                buttons: [],
+
+                // Se habilita el botón de cierre (X)
+                closeOnEscape: true
+            });
+
+            // Se inicializa DataTables y se cargan los productos
+            $('#tablaMaquillaje').DataTable({
+
+                // Se obtienen los datos del controlador mediante AJAX
+                ajax: {
+                    url: '@Url.Action("RetornaMaquillajes", "Inventario")',
+                    type: 'GET',
+                    dataType: 'json',
+
+                    // El JSON recibido es directamente una lista
+                    dataSrc: ''
+                },
+
+                // Se definen las columnas de la tabla
+                columns: [
+                    { data: 'IdProducto' },
+                    { data: 'NombreProducto' },
+                    { data: 'NombreMarca' },
+                    { data: 'NombreCategoria' },
+                    { data: 'Precio' }
+                ]
+            });
+
+
+            // Función reutilizable para cargar datos en un dropdown
+            function loadDropdown(url, selector, textoInicial) {
+
+                // Se solicita la información al controlador mediante AJAX
+                $.get(url, function (datos) {
+
+                    // Se obtiene el elemento select
+                    var dropdown = $(selector);
+
+                    // Se limpia el dropdown antes de cargar los datos
+                    dropdown.empty();
+
+                    // Se agrega la opción inicial
+                    dropdown.append(
+                        $('<option>', {
+                            value: '',
+                            text: textoInicial
+                        })
+                    );
+
+                    // Se recorren los datos recibidos del servidor
+                    $.each(datos, function (index, elemento) {
+
+                        // Se agrega cada elemento al dropdown
+                        dropdown.append(
+                            $('<option>', {
+                                value: elemento.Id,
+                                text: elemento.Nombre
+                            })
+                        );
+
+                    });
+
+                })
+                    .fail(function (xhr, status, error) {
+
+                        // Se informa si ocurre un error al cargar el dropdown
+                        console.log('Error al cargar el dropdown: ' + error);
+
+                        // Se muestra el detalle de la petición
+                        console.log(xhr.responseText);
+
+                    });
+
+            }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            // Evento del botón para cargar el formulario
+            $('#btnNuevoMaquillaje').click(function () {
+
+                // Se solicita la vista parcial al controlador mediante AJAX
+                $.get('@Url.Action("FormularioMaquillaje", "Inventario")')
+                    .done(function (html) {
+
+                        // Se coloca el formulario recibido dentro del diálogo
+                        $('#dialogMaquillaje').html(html);
+
+                        // Se cargan las marcas en el dropdown
+                        loadDropdown(
+                            '@Url.Action("RetornaMarcas", "Inventario")',
+                            '#IdMarca',
+                            'Seleccione una marca'
+                        );
+
+                        // Se cargan las categorías en el dropdown
+                        loadDropdown(
+                            '@Url.Action("RetornaCategorias", "Inventario")',
+                            '#IdCategoria',
+                            'Seleccione una categoría'
+                        );
+
+                        // Se configura JQuery Validation
+                        $('#formMaquillaje').validate({
+
+                            // Reglas de validación de cada campo
+                            rules: {
+                                NombreProducto: {
+                                    required: true
+                                },
+
+                                IdMarca: {
+                                    required: true
+                                },
+
+                                Precio: {
+                                    required: true,
+                                    number: true,
+                                    min: 0,
+                                    max: 2500
+                                },
+
+                                IdCategoria: {
+                                    required: true
+                                }
+                            },
+
+                            // Mensajes personalizados en español
+                            messages: {
+                                NombreProducto: {
+                                    required: 'El nombre del producto es obligatorio.'
+                                },
+
+                                IdMarca: {
+                                    required: 'Debe seleccionar una marca.'
+                                },
+
+                                Precio: {
+                                    required: 'El precio es obligatorio.',
+                                    number: 'El precio debe ser numérico.',
+                                    min: 'El precio no puede ser menor a 0.',
+                                    max: 'El precio no puede ser mayor a 2500.'
+                                },
+
+                                IdCategoria: {
+                                    required: 'Debe seleccionar una categoría.'
+                                }
+                            },
+
+                            // Se ejecuta cuando el formulario es válido
+                            submitHandler: function (form) {
+
+                                // Se obtiene la información del formulario
+                                var datos = {
+                                    NombreProducto: $('#NombreProducto').val().trim(),
+                                    IdMarca: $('#IdMarca').val(),
+                                    Precio: $('#Precio').val(),
+                                    IdCategoria: $('#IdCategoria').val(),
+                                    Tipo: $('#Tipo').val()
+                                };
+
+                                // Se envían los datos al controlador mediante AJAX
+                                $.ajax({
+                                    url: '@Url.Action("InsertarMaquillaje", "Inventario")',
+                                    type: 'POST',
+                                    data: datos,
+
+                                    // Se ejecuta cuando el servidor responde
+                                    success: function (respuesta) {
+
+                                        // Se verifica si la inserción fue exitosa
+                                        if (respuesta.success) {
+
+                                            // Se muestra el mensaje de éxito
+                                            alert(respuesta.mensaje);
+
+                                            // Se cierra el diálogo
+                                            $('#dialogMaquillaje').dialog('close');
+
+                                            // Se actualiza la tabla
+                                            $('#tablaMaquillaje').DataTable().ajax.reload();
+
+                                        }
+                                        else {
+
+                                            // Se muestra el mensaje del servidor
+                                            alert(respuesta.mensaje);
+
+                                        }
+                                    },
+
+                                    // Se maneja cualquier error de AJAX
+                                    error: function (xhr, status, error) {
+
+                                        // Se muestra un mensaje de error
+                                        alert('Ocurrió un error al enviar los datos.');
+
+                                        // Se registra el detalle del error
+                                        console.log(error);
+                                        console.log(xhr.responseText);
+                                    }
+                                });
+
+                                // Se evita el envío tradicional del formulario
+                                return false;
+                            }
+                        });
+
+                        // Se abre el diálogo una vez cargado el formulario
+                        $('#dialogMaquillaje').dialog('open');
+                    })
+                    .fail(function (xhr, status, error) {
+
+                        // Se informa si no fue posible cargar la parcial
+                        alert('Error al cargar el formulario: ' + error);
+                        console.log(xhr.responseText);
+                    });
+            });
+
+
+
+
+
+        });
+
+    </script>
+}

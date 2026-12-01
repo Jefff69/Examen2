@@ -1,0 +1,49 @@
+﻿@{
+    ViewBag.Title = "Inicio";
+}
+
+<!-- Encabezado principal del sistema -->
+<div class="jumbotron">
+    <h1>Inventario de Maquillaje</h1>
+
+    <p class="lead">
+        Sistema de administración de productos de maquillaje.
+    </p>
+
+    <p>
+        Seleccione el módulo al que desea acceder.
+    </p>
+</div>
+
+<!-- Panel de acceso a los módulos -->
+<div class="row">
+
+    <!-- Tarjeta del módulo de inventario -->
+    <div class="col-md-6">
+        <div class="panel panel-primary">
+
+            <!-- Encabezado de la tarjeta -->
+            <div class="panel-heading">
+                <h3 class="panel-title">Inventario de maquillaje</h3>
+            </div>
+
+            <!-- Contenido de la tarjeta -->
+            <div class="panel-body">
+
+                <p>
+                    Consulte los productos registrados,
+                    revise marcas, categorías y precios,
+                    o agregue nuevos productos.
+                </p>
+
+                <!-- Botón que redirige a la lista -->
+                <a href="@Url.Action("Lista", "Inventario")"
+                   class="btn btn-primary">
+                    Ir al inventario
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+</div>

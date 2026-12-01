@@ -1,0 +1,73 @@
+﻿<!-- Formulario para insertar un nuevo maquillaje -->
+<form id="formMaquillaje">
+
+    <!-- Campo para ingresar el nombre del producto -->
+    <div class="form-group">
+        <label for="NombreProducto">Nombre del producto</label>
+
+        <input type="text"
+               id="NombreProducto"
+               name="NombreProducto"
+               class="form-control" />
+
+        <!-- Mensaje de validación para el nombre -->
+        <span class="text-danger" id="errorNombre"></span>
+    </div>
+
+    <!-- Dropdown para seleccionar la marca -->
+    <div class="form-group">
+        <label for="IdMarca">Marca</label>
+
+        <select id="IdMarca"
+                name="IdMarca"
+                class="form-control">
+            <option value="">Seleccione una marca</option>
+        </select>
+
+        <!-- Mensaje de validación para la marca -->
+        <span class="text-danger" id="errorMarca"></span>
+    </div>
+
+    <!-- Campo para ingresar el precio -->
+    <div class="form-group">
+        <label for="Precio">Precio</label>
+
+        <input type="text"
+               id="Precio"
+               name="Precio"
+               class="form-control" />
+
+        <!-- Mensaje de validación para el precio -->
+        <span class="text-danger" id="errorPrecio"></span>
+    </div>
+
+    <!-- Dropdown para seleccionar la categoría -->
+    <div class="form-group">
+        <label for="IdCategoria">Categoría</label>
+
+        <select id="IdCategoria"
+                name="IdCategoria"
+                class="form-control">
+            <option value="">Seleccione una categoría</option>
+        </select>
+
+        <!-- Mensaje de validación para la categoría -->
+        <span class="text-danger" id="errorCategoria"></span>
+    </div>
+
+    <!-- Campo para ingresar el tipo de maquillaje -->
+    <div class="form-group">
+        <label for="Tipo">Tipo</label>
+
+        <input type="text"
+               id="Tipo"
+               name="Tipo"
+               class="form-control" />
+    </div>
+
+    <!-- Botón para enviar el formulario -->
+    <button type="submit" class="btn btn-success">
+        Insertar
+    </button>
+
+</form>
